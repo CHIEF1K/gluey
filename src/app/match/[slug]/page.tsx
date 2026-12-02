@@ -10,6 +10,7 @@ import { MatchPlayer } from "@/components/match-player";
 import { ScheduleRefresh } from "@/components/schedule-refresh";
 import { FeedNotice } from "@/components/schedule-states";
 import { lineup, matchHref, sportLabel } from "@/lib/events";
+import { resolveMatch } from "@/lib/matches";
 import { getSchedule } from "@/lib/sportsbite/store";
 
 export const dynamic = "force-dynamic";
@@ -19,8 +20,9 @@ const loadSchedule = cache(getSchedule);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [{ slug }, schedule] = await Promise.all([params, loadSchedule()]);
-  const event = schedule.events.find((item) => item.slug === slug);
-  if (!event) return { title: "Match unavailable", robots: { index: false } };
+  const match = resolveMatch(schedule, slug);
+  if (match.state !== "found") return { title: "Match unavailable", robots: { index: false } };
+  const { event } = match;
   const title = event.title;
   const description = `${event.tournament?.name || sportLabel(event.sport)} fixture. See kickoff time and watch when a stream is assigned.`;
   const path = matchHref(event.slug);
@@ -33,8 +35,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MatchPage({ params }: Props) {
   const [{ slug }, schedule] = await Promise.all([params, loadSchedule()]);
-  const event = schedule.events.find((item) => item.slug === slug);
-  if (!event && schedule.state === "fresh") notFound();
+  const match = resolveMatch(schedule, slug);
+  if (match.state === "missing") notFound();
+  const event = match.state === "found" ? match.event : null;
 
   return <div className="wrap page-space match-page">
     <ScheduleRefresh />

@@ -5,8 +5,8 @@ import { Nav } from "./nav";
 import { ThemeToggle } from "./theme-toggle";
 
 function Brand() {
-  return <Link href="/" className="brand" aria-label="Gluey Sports home">
-    <BrandMark /><span>Gluey<span className="brand-sports">Sports</span></span>
+  return <Link href="/" className="brand">
+    <BrandMark /><span>Gluey <span className="brand-sports">Sports</span></span>
   </Link>;
 }
 

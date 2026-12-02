@@ -23,7 +23,7 @@ export default async function HomePage() {
         <p>See what’s live, find upcoming fixtures, and watch when a stream is ready.</p>
         <div className="hero-actions">
           <Link className="button hero-button" href="/schedule"><Icon name="calendar" width="17" height="17" /> Browse schedule <Icon name="arrow" width="17" height="17" /></Link>
-          <a className="button hero-secondary" href="#live-now"><Icon name="play" width="16" height="16" /> Live now</a>
+          <a className="button hero-secondary" href={schedule.state === "unavailable" ? "/schedule?status=live" : "#live-now"}><Icon name="play" width="16" height="16" /> Live now</a>
         </div>
       </div>
     </section>

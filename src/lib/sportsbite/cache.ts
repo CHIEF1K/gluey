@@ -52,7 +52,8 @@ export async function refreshSchedule(state: CacheState, {
       await checkpoint?.({ ...state, requests, staged: [...staged] });
       const result = await fetchSchedulePage(number, state.pages[number - 1], fetcher, now);
       staged.push(result.page);
-      pageCount = number === 1 ? result.page.body.pagination.pages : pageCount;
+      if (number === 1) pageCount = result.page.body.pagination.pages;
+      else if (result.page.body.pagination.pages !== pageCount) throw new FeedError("invalid-response");
       limitedUntil = result.limitedUntil ?? 0;
       if (limitedUntil && number < pageCount) throw new FeedError("rate-limited", limitedUntil);
     }

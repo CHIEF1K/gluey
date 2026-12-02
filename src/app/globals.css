@@ -50,7 +50,6 @@ button:disabled { cursor: default; opacity: .55; }
 .header-inner { min-height: 70px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -.055em; white-space: nowrap; width: fit-content; }
 .brand-mark, .brand-sports { color: var(--accent); }
-.brand-sports { margin-left: .12em; }
 .main-nav { justify-self: center; display: flex; gap: .35rem; }
 .main-nav a { display: flex; align-items: center; gap: .45rem; padding: .65rem .8rem; border-radius: 8px; font-size: .875rem; color: var(--muted); font-weight: 700; }
 .main-nav a:hover, .main-nav a[aria-current] { color: var(--accent); background: var(--accent-bg); }

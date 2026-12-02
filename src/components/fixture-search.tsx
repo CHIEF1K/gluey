@@ -80,7 +80,12 @@ export function FixtureSearch() {
       aria-keyshortcuts="/ Meta+K Control+K" aria-label="Search fixtures">
       <Icon name="search" width="18" height="18" /> <span>Search fixtures</span><kbd aria-hidden="true">/</kbd>
     </button>
-    <dialog ref={dialog} className="search-dialog" aria-labelledby="search-title" onClose={() => {
+    <dialog ref={dialog} className="search-dialog" aria-labelledby="search-title" onKeyDown={(event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.currentTarget.close();
+      }
+    }} onClose={() => {
       setOpen(false);
       setQuery("");
       opener.current?.focus();

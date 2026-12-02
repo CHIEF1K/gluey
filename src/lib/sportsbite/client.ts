@@ -71,7 +71,10 @@ function isPage(value: unknown, page: number): value is ScheduleResponse {
 
 export function retryDeadline(value: string | null, now: number): number | undefined {
   if (value === null) return undefined;
-  if (/^\d+$/.test(value)) return now + Number(value) * 1000;
+  if (/^\d+$/.test(value)) {
+    const seconds = Number(value);
+    return Number.isSafeInteger(seconds * 1000 + now) ? now + seconds * 1000 : undefined;
+  }
   const date = Date.parse(value);
   return Number.isFinite(date) ? Math.max(now, date) : undefined;
 }

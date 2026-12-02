@@ -13,7 +13,7 @@ export function MatchCard({ event }: { event: ScheduleEvent }) {
   const teams = lineup(event);
   const showTeams = teams[0] || teams[1];
   return <li>
-    <Link className="match-card" href={matchHref(event.slug)} aria-label={`${event.title}, ${event.status}`}>
+    <Link className="match-card" href={matchHref(event.slug)}>
       <div className="match-meta">
         <span className="tournament"><Artwork name={event.tournament?.name || event.sport} url={event.tournament?.logo} size={23} />
           <span className="truncate">{event.tournament?.name || sportLabel(event.sport)}</span>
