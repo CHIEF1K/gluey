@@ -37,7 +37,7 @@ function httpsUrl(value: unknown): value is string {
 }
 
 function entity(value: unknown): value is NamedEntity | null {
-  return value === null || (record(value) && text(value.name) && (value.logo === null || httpsUrl(value.logo)));
+  return value === null || (record(value) && typeof value.name === "string" && (value.logo === null || httpsUrl(value.logo)));
 }
 
 function stream(value: unknown): value is ScheduleStream {

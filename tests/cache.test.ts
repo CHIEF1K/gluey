@@ -67,3 +67,17 @@ test("an incomplete refresh preserves the old snapshot", async () => {
   assert.equal(next.snapshot, initial.snapshot);
   assert.equal(next.failure, "invalid-response");
 });
+
+test("fixtures with empty team names keep the listing available", async () => {
+  const startsAt = "2026-12-02T19:30:00.000Z";
+  const fixture = {
+    id: "fixture", slug: "event", title: "Event", sport: "fighting", tournament: null,
+    starts_at: startsAt, timestamp: Date.parse(startsAt), date: "2026-12-02", kickoff_time: "19:30:00",
+    status: "upcoming", teams: { home: { name: "", logo: null }, away: { name: "", logo: null } },
+    embed_url: null, streams: [], watch_url: null,
+  };
+  const cache = await refreshSchedule(emptyState(), {
+    fetcher: async () => Response.json({ ...page(), events: [fixture], pagination: { ...page().pagination, total: 1 } }),
+  });
+  assert.equal(cache.snapshot?.events[0]?.title, "Event");
+});

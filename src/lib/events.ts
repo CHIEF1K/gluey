@@ -9,7 +9,9 @@ export function matchHref(slug: string) {
 }
 
 export function lineup(event: ScheduleEvent) {
-  return [event.teams?.home, event.teams?.away] as const;
+  const home = event.teams?.home;
+  const away = event.teams?.away;
+  return [home?.name.trim() ? home : null, away?.name.trim() ? away : null] as const;
 }
 
 export function byKickoff(a: ScheduleEvent, b: ScheduleEvent) {

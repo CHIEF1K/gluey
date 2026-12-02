@@ -15,8 +15,8 @@ export function MatchCard({ event }: { event: ScheduleEvent }) {
   return <li>
     <Link className="match-card" href={matchHref(event.slug)} aria-label={`${event.title}, ${event.status}`}>
       <div className="match-meta">
-        <span className="tournament"><Artwork name={event.tournament?.name ?? event.sport} url={event.tournament?.logo} size={23} />
-          <span className="truncate">{event.tournament?.name ?? sportLabel(event.sport)}</span>
+        <span className="tournament"><Artwork name={event.tournament?.name || event.sport} url={event.tournament?.logo} size={23} />
+          <span className="truncate">{event.tournament?.name || sportLabel(event.sport)}</span>
         </span>
         {event.status === "live" ? <LiveBadge /> : <span className="sport-label">{sportLabel(event.sport)}</span>}
       </div>
