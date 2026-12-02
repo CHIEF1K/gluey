@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark, Icon } from "./icons";
+import { FixtureSearch } from "./fixture-search";
 import { Nav } from "./nav";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -14,7 +15,7 @@ export function Header() {
     <div className="wrap header-inner">
       <Brand />
       <Nav />
-      <div className="header-actions"><ThemeToggle /></div>
+      <div className="header-actions"><FixtureSearch /><ThemeToggle /></div>
     </div>
   </header>;
 }
