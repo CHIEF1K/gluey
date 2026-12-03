@@ -4,13 +4,17 @@ import { useEffect, useState } from "react";
 import type { ScheduleEvent } from "@/lib/sportsbite/types";
 import { PLAYER_WINDOW_MS, playerState, playerUrl } from "@/lib/player";
 import type { PlayerCheck } from "@/lib/player-status";
+import type { PlayerBanners } from "@/lib/player-banner";
 import { countdown, useClock } from "./clock";
 import { Icon } from "./icons";
+import { ReportStream } from "./report-stream";
+import { WatchBanner } from "./watch-banner";
 
-export function MatchPlayer({ event }: { event: ScheduleEvent }) {
+export function MatchPlayer({ event, banners }: { event: ScheduleEvent; banners: PlayerBanners }) {
   const now = useClock();
   const [server, setServer] = useState("");
   const [reload, setReload] = useState(0);
+  const [watchStarted, setWatchStarted] = useState(false);
   const selected = event.streams.find((item) => item.id === server);
   const current = selected ?? event.streams[0];
   const state = playerState(event, now, server);
@@ -18,6 +22,7 @@ export function MatchPlayer({ event }: { event: ScheduleEvent }) {
   const [check, setCheck] = useState<{ key: string; status: PlayerCheck } | null>(null);
   const playerKey = `${event.id}:${current?.id}:${url}:${reload}`;
   const status = check?.key === playerKey ? check.status : null;
+  const showWatchBanner = !watchStarted && Boolean(banners.mobile || banners.desktop);
   const slug = event.slug;
   const selectedId = selected?.id ?? "";
 
@@ -41,12 +46,15 @@ export function MatchPlayer({ event }: { event: ScheduleEvent }) {
   return <section className="player-shell" aria-labelledby="watch-title">
     <div className="player-header">
       <h2 id="watch-title"><Icon name="play" /> Match player</h2>
-      {state === "ready" && <button type="button" className="button" onClick={() => setReload((value) => value + 1)}>
-        <Icon name="reload" width="16" height="16" /> Reload player
-      </button>}
+      {(state === "ready" || event.status === "live") && <div className="player-actions">
+        {state === "ready" && !showWatchBanner && <button type="button" className="button" onClick={() => setReload((value) => value + 1)}>
+          <Icon name="reload" width="16" height="16" /> Reload player
+        </button>}
+        <ReportStream slug={slug} server={current} />
+      </div>}
     </div>
     {state === "ready" && url && (status === "ready" || status === "unknown")
-      ? <iframe
+      ? showWatchBanner ? <WatchBanner banners={banners} onWatch={() => setWatchStarted(true)} /> : <iframe
           key={playerKey}
           src={url} title={`Live player for ${event.title}`} loading="lazy"
           style={{ width: "100%", aspectRatio: "16 / 9", border: 0, display: "block" }}
@@ -77,9 +85,6 @@ export function MatchPlayer({ event }: { event: ScheduleEvent }) {
           {[current.quality, current.language].filter(Boolean).join(" · ")} (source metadata)
         </span>}
       </div>}
-      {state === "ready" && event.watch_url && <a className="subtle-link" href={event.watch_url} target="_blank" rel="noopener noreferrer">
-        Watch on SportsBite <Icon name="diagonal" width="15" height="15" />
-      </a>}
     </div>
   </section>;
 }

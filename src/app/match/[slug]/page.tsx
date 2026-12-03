@@ -6,11 +6,13 @@ import { Artwork } from "@/components/artwork";
 import { ClockProvider, Kickoff } from "@/components/clock";
 import { Icon } from "@/components/icons";
 import { LiveBadge } from "@/components/match-card";
+import { MatchChat } from "@/components/match-chat";
 import { MatchPlayer } from "@/components/match-player";
 import { ScheduleRefresh } from "@/components/schedule-refresh";
 import { FeedNotice } from "@/components/schedule-states";
 import { lineup, matchHref, sportLabel } from "@/lib/events";
 import { resolveMatch } from "@/lib/matches";
+import { readBannerUnit } from "@/lib/player-banner";
 import { getSchedule } from "@/lib/sportsbite/store";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +40,10 @@ export default async function MatchPage({ params }: Props) {
   const match = resolveMatch(schedule, slug);
   if (match.state === "missing") notFound();
   const event = match.state === "found" ? match.event : null;
+  const banners = {
+    mobile: readBannerUnit(process.env.ADSTERRA_MOBILE_SCRIPT_URL, process.env.ADSTERRA_MOBILE_KEY, 320, 50),
+    desktop: readBannerUnit(process.env.ADSTERRA_DESKTOP_SCRIPT_URL, process.env.ADSTERRA_DESKTOP_KEY, 728, 90),
+  };
 
   return <div className="wrap page-space match-page">
     <ScheduleRefresh />
@@ -54,19 +60,20 @@ export default async function MatchPage({ params }: Props) {
         <p className="kickoff"><Icon name="clock" width="16" height="16" /><Kickoff timestamp={event.timestamp} full /></p>
       </div>
       <div className="match-detail-grid">
-        <ClockProvider><MatchPlayer key={event.slug} event={event} /></ClockProvider>
-        <aside className="match-details" aria-labelledby="details-title">
-          <h2 id="details-title">Match details</h2>
-          {lineup(event).map((team) => team && <div key={team === event.teams?.home ? "home" : "away"} className="team">
-            <Artwork name={team.name} url={team.logo} size={36} /> {team.name}
-          </div>)}
-          <dl>
-            <div><dt>Sport</dt><dd>{sportLabel(event.sport)}</dd></div>
-            <div><dt>Competition</dt><dd>{event.tournament?.name || "Unavailable"}</dd></div>
-            <div><dt>Kickoff</dt><dd><Kickoff timestamp={event.timestamp} full /></dd></div>
-          </dl>
-        </aside>
+        <ClockProvider><MatchPlayer key={event.slug} event={event} banners={banners} /></ClockProvider>
+        <MatchChat key={event.slug} slug={event.slug} />
       </div>
+      <aside className="match-details" aria-labelledby="details-title">
+        <h2 id="details-title">Match details</h2>
+        {lineup(event).map((team) => team && <div key={team === event.teams?.home ? "home" : "away"} className="team">
+          <Artwork name={team.name} url={team.logo} size={36} /> {team.name}
+        </div>)}
+        <dl>
+          <div><dt>Sport</dt><dd>{sportLabel(event.sport)}</dd></div>
+          <div><dt>Competition</dt><dd>{event.tournament?.name || "Unavailable"}</dd></div>
+          <div><dt>Kickoff</dt><dd><Kickoff timestamp={event.timestamp} full /></dd></div>
+        </dl>
+      </aside>
     </> : <div className="page-intro"><h1>Match temporarily unavailable</h1><p>We’ll check for the match again when the schedule refreshes.</p></div>}
   </div>;
 }

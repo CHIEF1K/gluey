@@ -65,5 +65,6 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
         {page < pages && <Link className="button" href={scheduleHref(filters, { page: page + 1 })}>Next <Icon name="chevron" width="14" height="14" /></Link>}
       </nav>}
     </>}
+    <p className="schedule-source">Schedule source{" "}<a href="https://sportsbite.org/">SportsBite</a></p>
   </div>;
 }

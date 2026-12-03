@@ -7,10 +7,21 @@ const Clock = createContext<number | null>(null);
 export function ClockProvider({ children }: { children: React.ReactNode }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
+    let timer: number | undefined;
     const update = () => setNow(Date.now());
-    update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
+    function syncVisibility() {
+      window.clearInterval(timer);
+      if (document.visibilityState === "visible") {
+        update();
+        timer = window.setInterval(update, 1000);
+      }
+    }
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
   }, []);
   return <Clock.Provider value={now}>{children}</Clock.Provider>;
 }
@@ -19,14 +30,26 @@ export function useClock() {
   return useContext(Clock);
 }
 
-export function Kickoff({ timestamp, full = false }: { timestamp: number; full?: boolean }) {
-  const [local, setLocal] = useState(false);
-  useEffect(() => setLocal(true), []);
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function kickoffFormatter(local: boolean, full: boolean) {
+  const key = `${local}:${full}`;
+  const existing = formatters.get(key);
+  if (existing) return existing;
+
   const formatter = new Intl.DateTimeFormat(local ? undefined : "en", {
     weekday: "short", day: "numeric", month: "short", year: full ? "numeric" : undefined,
     hour: "numeric", minute: "2-digit", timeZoneName: "short",
     timeZone: local ? undefined : "UTC",
   });
+  formatters.set(key, formatter);
+  return formatter;
+}
+
+export function Kickoff({ timestamp, full = false }: { timestamp: number; full?: boolean }) {
+  const [local, setLocal] = useState(false);
+  useEffect(() => setLocal(true), []);
+  const formatter = kickoffFormatter(local, full);
   return <time dateTime={new Date(timestamp).toISOString()}>{formatter.format(timestamp)}</time>;
 }
 

@@ -5,7 +5,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
-  title: { default: "Gluey Sports | Live Sports Schedule", template: "%s | Gluey Sports" },
+  robots: { index: false, follow: false, noarchive: true },
+  title: { default: "Free sports streaming", template: "%s | Gluey Sports" },
   description: "Find live sports, track upcoming fixtures, and watch when a stream is available.",
 };
 

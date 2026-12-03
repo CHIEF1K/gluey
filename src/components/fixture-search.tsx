@@ -35,7 +35,7 @@ export function FixtureSearch() {
       const editable = target?.isContentEditable || target?.matches("input, textarea, select");
       const command = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
       const slash = event.key === "/" && !editable && !event.metaKey && !event.ctrlKey && !event.altKey;
-      if (event.isComposing || (!command && !slash)) return;
+      if (event.isComposing || (!command && !slash) || document.querySelector("dialog[open]")) return;
       event.preventDefault();
       showSearch();
     }
